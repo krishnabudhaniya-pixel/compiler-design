@@ -1,0 +1,102 @@
+#include <stdio.h>
+#include <ctype.h>
+#include <string.h>
+
+char input[100];
+int position = 0;
+
+// Function declarations
+void E();
+void E1();
+void T();
+void T1();
+void F();
+
+// Match the expected character
+void match(char expected)
+{
+    if (input[position] == expected)
+    {
+        position++;
+    }
+    else
+    {
+        printf("Invalid Expression!\n");
+        exit(0);
+    }
+}
+
+// E -> T E'
+void E()
+{
+    T();
+    E1();
+}
+
+// E' -> + T E' | epsilon
+void E1()
+{
+    if (input[position] == '+')
+    {
+        match('+');
+        T();
+        E1();
+    }
+}
+
+// T -> F T'
+void T()
+{
+    F();
+    T1();
+}
+
+// T' -> * F T' | epsilon
+void T1()
+{
+    if (input[position] == '*')
+    {
+        match('*');
+        F();
+        T1();
+    }
+}
+
+// F -> (E) | id
+void F()
+{
+    if (isalpha(input[position]))
+    {
+        position++;
+    }
+    else if (input[position] == '(')
+    {
+        match('(');
+        E();
+        match(')');
+    }
+    else
+    {
+        printf("Invalid Expression!\n");
+        exit(0);
+    }
+}
+
+int main()
+{
+    printf("Enter an arithmetic expression: ");
+    scanf("%99s", input);
+
+    E();
+
+    if (input[position] == '\0')
+    {
+        printf("Expression is Accepted!\n");
+    }
+    else
+    {
+        printf("Invalid Expression!\n");
+    }
+
+    return 0;
+}
