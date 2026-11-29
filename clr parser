@@ -1,0 +1,201 @@
+#include <stdio.h>
+#include <string.h>
+
+#define STATES 22
+#define TERMINALS 6
+#define NONTERMINALS 3
+
+// CLR Parsing Table
+// Positive value = Shift (state number + 1)
+// Negative value = Reduce (production number)
+// 999 = Accept
+// 0 = Error
+
+int action[STATES][TERMINALS] = {
+    {6,0,0,2,0,0},
+    {11,0,0,7,0,0},
+    {0,12,0,0,0,999},
+    {0,-4,-4,0,0,-4},
+    {0,-2,13,0,0,-2},
+    {0,-6,-6,0,0,-6},
+    {11,0,0,7,0,0},
+    {0,16,0,0,15,0},
+    {0,-4,-4,0,-4,0},
+    {0,-2,17,0,-2,0},
+    {0,-6,-6,0,-6,0},
+    {6,0,0,2,0,0},
+    {6,0,0,2,0,0},
+    {0,16,0,0,20,0},
+    {0,-5,-5,0,0,-5},
+    {11,0,0,7,0,0},
+    {11,0,0,7,0,0},
+    {0,-1,13,0,0,-1},
+    {0,-3,-3,0,0,-3},
+    {0,-5,-5,0,-5,0},
+    {0,-1,17,0,-1,0},
+    {0,-3,-3,0,-3,0}
+};
+
+// GOTO Table
+int goTo[STATES][NONTERMINALS] = {
+    {2,4,3},
+    {7,9,8},
+    {-1,-1,-1},
+    {-1,-1,-1},
+    {-1,-1,-1},
+    {-1,-1,-1},
+    {13,9,8},
+    {-1,-1,-1},
+    {-1,-1,-1},
+    {-1,-1,-1},
+    {-1,-1,-1},
+    {-1,17,3},
+    {-1,-1,18},
+    {-1,-1,-1},
+    {-1,-1,-1},
+    {-1,20,8},
+    {-1,-1,21},
+    {-1,-1,-1},
+    {-1,-1,-1},
+    {-1,-1,-1},
+    {-1,-1,-1},
+    {-1,-1,-1}
+};
+
+// Production lengths
+int length[] = {0,3,1,3,1,3,1};
+
+// Production left-hand sides
+char lhs[] = {' ','E','E','T','T','F','F'};
+
+// Terminal symbols
+char terminals[] = {'i','+','*','(',')','$'};
+
+// Non-terminal symbols
+char nonTerminals[] = {'E','T','F'};
+
+// Find terminal position
+int terminalIndex(char symbol)
+{
+    for(int i = 0; i < TERMINALS; i++)
+    {
+        if(terminals[i] == symbol)
+            return i;
+    }
+
+    return -1;
+}
+
+// Find non-terminal position
+int nonTerminalIndex(char symbol)
+{
+    for(int i = 0; i < NONTERMINALS; i++)
+    {
+        if(nonTerminals[i] == symbol)
+            return i;
+    }
+
+    return -1;
+}
+
+int main()
+{
+    char input[100];
+    int stack[100];
+    int top = 0;
+    int position = 0;
+
+    stack[top] = 0;
+
+    printf("Enter an expression (use i for identifier): ");
+    scanf("%99s", input);
+
+    strcat(input, "$");
+
+    printf("\n%-15s %-15s %s\n",
+           "State Stack", "Input", "Action");
+
+    printf("---------------------------------------------\n");
+
+    while(1)
+    {
+        int state = stack[top];
+
+        int col = terminalIndex(input[position]);
+
+        if(col == -1)
+        {
+            printf("Invalid symbol in input!\n");
+            return 0;
+        }
+
+        int operation = action[state][col];
+
+        // Display current state stack
+        printf("%-15d %-15s ", state, input + position);
+
+        // Accept operation
+        if(operation == 999)
+        {
+            printf("ACCEPT\n");
+            printf("\nExpression is Accepted!\n");
+            break;
+        }
+
+        // Error operation
+        if(operation == 0)
+        {
+            printf("ERROR\n");
+            printf("\nExpression is Rejected!\n");
+            break;
+        }
+
+        // Shift operation
+        if(operation > 0)
+        {
+            printf("SHIFT %c\n", input[position]);
+
+            stack[++top] = operation - 1;
+            position++;
+        }
+
+        // Reduce operation
+        else
+        {
+            int production = -operation;
+
+            printf("REDUCE by %c -> ", lhs[production]);
+
+            if(production == 1)
+                printf("E+T\n");
+            else if(production == 2)
+                printf("T\n");
+            else if(production == 3)
+                printf("T*F\n");
+            else if(production == 4)
+                printf("F\n");
+            else if(production == 5)
+                printf("(E)\n");
+            else if(production == 6)
+                printf("i\n");
+
+            // Remove RHS states
+            top -= length[production];
+
+            // Find the next GOTO state
+            int index = nonTerminalIndex(lhs[production]);
+
+            int nextState = goTo[stack[top]][index];
+
+            if(nextState == -1)
+            {
+                printf("Parsing Error!\n");
+                return 0;
+            }
+
+            stack[++top] = nextState;
+        }
+    }
+
+    return 0;
+}
