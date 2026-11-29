@@ -1,0 +1,147 @@
+#include <stdio.h>
+#include <string.h>
+
+char input[100];
+char stack[100];
+int top = -1;
+int position = 0;
+
+// Push a symbol onto the stack
+void push(char symbol)
+{
+    stack[++top] = symbol;
+}
+
+// Pop a symbol from the stack
+char pop()
+{
+    return stack[top--];
+}
+
+// Display the parsing stack
+void displayStack()
+{
+    for (int i = 0; i <= top; i++)
+    {
+        printf("%c", stack[i]);
+    }
+}
+
+// Main parsing function
+int main()
+{
+    printf("Enter an expression (use i for identifier): ");
+    scanf("%99s", input);
+
+    strcat(input, "$");
+
+    // Initially push $ and starting symbol E
+    push('$');
+    push('E');
+
+    while (top >= 0)
+    {
+        char current = pop();
+        char symbol = input[position];
+
+        // If both symbols match
+        if (current == symbol)
+        {
+            position++;
+        }
+
+        // If current symbol is a terminal
+        else if (current == 'i' || current == '+' ||
+                 current == '*' || current == '(' ||
+                 current == ')')
+        {
+            printf("Invalid Expression!\n");
+            return 0;
+        }
+
+        // E -> TQ
+        else if (current == 'E')
+        {
+            push('Q');
+            push('T');
+        }
+
+        // Q -> +TQ or epsilon
+        else if (current == 'Q')
+        {
+            if (symbol == '+')
+            {
+                push('Q');
+                push('T');
+                push('+');
+            }
+            else if (symbol == ')' || symbol == '$')
+            {
+                // Epsilon production
+            }
+            else
+            {
+                printf("Invalid Expression!\n");
+                return 0;
+            }
+        }
+
+        // T -> FR
+        else if (current == 'T')
+        {
+            push('R');
+            push('F');
+        }
+
+        // R -> *FR or epsilon
+        else if (current == 'R')
+        {
+            if (symbol == '*')
+            {
+                push('R');
+                push('F');
+                push('*');
+            }
+            else if (symbol == '+' || symbol == ')' || symbol == '$')
+            {
+                // Epsilon production
+            }
+            else
+            {
+                printf("Invalid Expression!\n");
+                return 0;
+            }
+        }
+
+        // F -> (E) or i
+        else if (current == 'F')
+        {
+            if (symbol == 'i')
+            {
+                push('i');
+            }
+            else if (symbol == '(')
+            {
+                push(')');
+                push('E');
+                push('(');
+            }
+            else
+            {
+                printf("Invalid Expression!\n");
+                return 0;
+            }
+        }
+    }
+
+    if (input[position] == '\0')
+    {
+        printf("Expression is Accepted!\n");
+    }
+    else
+    {
+        printf("Invalid Expression!\n");
+    }
+
+    return 0;
+}
