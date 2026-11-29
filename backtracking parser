@@ -1,0 +1,80 @@
+#include <stdio.h>
+#include <string.h>
+
+char input[100];
+int position = 0;
+
+// Function declarations
+int S();
+int A();
+int B();
+
+// S -> aAB
+int S()
+{
+    int savedPosition = position;
+
+    // Match 'a'
+    if (input[position] == 'a')
+    {
+        position++;
+
+        // Try production A
+        if (A() && B())
+        {
+            return 1;
+        }
+    }
+
+    // If parsing fails, go back
+    position = savedPosition;
+    return 0;
+}
+
+// A -> b | epsilon
+int A()
+{
+    int savedPosition = position;
+
+    // First try A -> b
+    if (input[position] == 'b')
+    {
+        position++;
+        return 1;
+    }
+
+    // Backtrack and try A -> epsilon
+    position = savedPosition;
+    return 1;
+}
+
+// B -> c
+int B()
+{
+    if (input[position] == 'c')
+    {
+        position++;
+        return 1;
+    }
+
+    return 0;
+}
+
+int main()
+{
+    printf("Enter a string: ");
+    scanf("%99s", input);
+
+    position = 0;
+
+    if (S() && input[position] == '\0')
+    {
+        printf("String is Accepted!\n");
+    }
+    else
+    {
+        printf("String is Rejected!\n");
+    }
+
+    return 0;
+}
