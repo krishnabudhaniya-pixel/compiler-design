@@ -1,0 +1,183 @@
+#include <stdio.h>
+#include <string.h>
+
+#define STATES 12
+#define TERMINALS 6
+#define NONTERMINALS 3
+
+// Parsing table
+// Positive values: Shift (state number + 1)
+// Negative values: Reduce (production number)
+// 999: Accept
+// 0: Error
+
+int action[STATES][TERMINALS] = {
+    { 0, 0, 0, 5, 0, 0 },
+    { 0, 7, 0, 0, 0, 999 },
+    { 0,-2, 8, 0,-2,-2 },
+    { 0,-4,-4, 0,-4,-4 },
+    { 0, 0, 0, 5, 0, 0 },
+    { 0,-6,-6, 0,-6,-6 },
+    { 0, 0, 0, 5, 0, 0 },
+    { 0, 0, 0, 5, 0, 0 },
+    { 0, 7, 0, 0,12, 0 },
+    { 0,-1, 8, 0,-1,-1 },
+    { 0,-3,-3, 0,-3,-3 },
+    { 0,-5,-5, 0,-5,-5 }
+};
+
+// GOTO table
+int goTo[STATES][NONTERMINALS] = {
+    {1, 2, 3},
+    {-1,-1,-1},
+    {-1,-1,-1},
+    {-1,-1,-1},
+    {8, 2, 3},
+    {-1,-1,-1},
+    {-1, 9, 3},
+    {-1,-1,10},
+    {-1,-1,-1},
+    {-1,-1,-1},
+    {-1,-1,-1},
+    {-1,-1,-1}
+};
+
+// Production lengths
+int length[] = {0, 3, 1, 3, 1, 3, 1};
+
+// Production left-hand sides
+char lhs[] = {' ', 'E', 'E', 'T', 'T', 'F', 'F'};
+
+// Terminal symbols
+char terminals[] = {'i', '+', '*', '(', ')', '$'};
+
+// Non-terminal symbols
+char nonTerminals[] = {'E', 'T', 'F'};
+
+// Find terminal column
+int terminalIndex(char symbol)
+{
+    for (int i = 0; i < TERMINALS; i++)
+    {
+        if (terminals[i] == symbol)
+            return i;
+    }
+
+    return -1;
+}
+
+// Find non-terminal column
+int nonTerminalIndex(char symbol)
+{
+    for (int i = 0; i < NONTERMINALS; i++)
+    {
+        if (nonTerminals[i] == symbol)
+            return i;
+    }
+
+    return -1;
+}
+
+int main()
+{
+    char input[100];
+    int stack[100];
+    int top = 0;
+    int position = 0;
+
+    stack[top] = 0;
+
+    printf("Enter an expression (use i for identifier): ");
+    scanf("%99s", input);
+
+    strcat(input, "$");
+
+    printf("\n%-20s %-20s %s\n",
+           "Stack", "Input", "Action");
+
+    printf("----------------------------------------------------------\n");
+
+    while (1)
+    {
+        int state = stack[top];
+
+        int col = terminalIndex(input[position]);
+
+        if (col == -1)
+        {
+            printf("\nInvalid symbol in input!\n");
+            return 0;
+        }
+
+        int operation = action[state][col];
+
+        // Display stack
+        printf("%-20d %-20s ", state, input + position);
+
+        // Accept operation
+        if (operation == 999)
+        {
+            printf("ACCEPT\n");
+            printf("\nExpression is Accepted!\n");
+            break;
+        }
+
+        // Error operation
+        if (operation == 0)
+        {
+            printf("ERROR\n");
+            printf("\nExpression is Rejected!\n");
+            break;
+        }
+
+        // Shift operation
+        if (operation > 0)
+        {
+            int nextState = operation - 1;
+
+            printf("SHIFT %c\n", input[position]);
+
+            stack[++top] = nextState;
+            position++;
+        }
+
+        // Reduce operation
+        else
+        {
+            int production = -operation;
+
+            printf("REDUCE by %c -> ", lhs[production]);
+
+            if (production == 1)
+                printf("E+T\n");
+            else if (production == 2)
+                printf("T\n");
+            else if (production == 3)
+                printf("T*F\n");
+            else if (production == 4)
+                printf("F\n");
+            else if (production == 5)
+                printf("(E)\n");
+            else if (production == 6)
+                printf("i\n");
+
+            // Remove RHS symbols
+            top -= length[production];
+
+            // Find GOTO state
+            int nonTerminal = nonTerminalIndex(lhs[production]);
+
+            int nextState = goTo[stack[top]][nonTerminal];
+
+            if (nextState == -1)
+            {
+                printf("Parsing Error!\n");
+                break;
+            }
+
+            stack[++top] = nextState;
+        }
+    }
+
+    return 0;
+}
