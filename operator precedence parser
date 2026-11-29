@@ -1,0 +1,146 @@
+#include <stdio.h>
+#include <string.h>
+
+char input[100];
+char stack[100];
+int top = -1;
+
+// Display the current stack
+void displayStack()
+{
+    for (int i = 0; i <= top; i++)
+    {
+        printf("%c", stack[i]);
+    }
+}
+
+// Return operator precedence
+int precedence(char symbol)
+{
+    if (symbol == '+')
+        return 1;
+
+    if (symbol == '*')
+        return 2;
+
+    return 0;
+}
+
+// Check whether the given symbol is an operator
+int isOperator(char symbol)
+{
+    return symbol == '+' || symbol == '*';
+}
+
+// Perform reduction
+int reduce()
+{
+    // Reduce identifier to E
+    if (top >= 0 && stack[top] == 'i')
+    {
+        stack[top] = 'E';
+        printf("Reduce: E -> i\n");
+        return 1;
+    }
+
+    // Reduce (E) to E
+    if (top >= 2 && stack[top] == ')' &&
+        stack[top - 1] == 'E' && stack[top - 2] == '(')
+    {
+        top -= 2;
+        stack[top] = 'E';
+        printf("Reduce: E -> (E)\n");
+        return 1;
+    }
+
+    // Reduce E+E to E
+    if (top >= 2 && stack[top] == 'E' &&
+        stack[top - 1] == '+' && stack[top - 2] == 'E')
+    {
+        top -= 2;
+        stack[top] = 'E';
+        printf("Reduce: E -> E+E\n");
+        return 1;
+    }
+
+    // Reduce E*E to E
+    if (top >= 2 && stack[top] == 'E' &&
+        stack[top - 1] == '*' && stack[top - 2] == 'E')
+    {
+        top -= 2;
+        stack[top] = 'E';
+        printf("Reduce: E -> E*E\n");
+        return 1;
+    }
+
+    return 0;
+}
+
+int main()
+{
+    int i = 0;
+
+    printf("Enter an expression (use i for identifier): ");
+    scanf("%99s", input);
+
+    printf("\nStack\t\tInput\t\tAction\n");
+    printf("---------------------------------------------\n");
+
+    while (input[i] != '\0')
+    {
+        char current = input[i];
+
+        // Shift the next symbol
+        stack[++top] = current;
+
+        printf("%-16s %-16s Shift %c\n",
+               stack, input + i + 1, current);
+
+        i++;
+
+        // Reduce identifiers and parentheses immediately
+        while (top >= 0 && reduce())
+        {
+            printf("%-16s %-16s Reduction completed\n",
+                   stack, input + i);
+        }
+
+        // Reduce operators according to precedence
+        while (top >= 2 && stack[top] == 'E' &&
+               isOperator(stack[top - 1]) &&
+               stack[top - 2] == 'E')
+        {
+            int currentPrecedence = precedence(stack[top - 1]);
+
+            if (i < strlen(input) &&
+                isOperator(input[i]) &&
+                precedence(input[i]) > currentPrecedence)
+            {
+                break;
+            }
+
+            reduce();
+
+            printf("%-16s %-16s Reduction completed\n",
+                   stack, input + i);
+        }
+    }
+
+    // Perform remaining reductions
+    while (reduce())
+    {
+        printf("%-16s %-16s Reduction completed\n",
+               stack, input + i);
+    }
+
+    if (top == 0 && stack[top] == 'E')
+    {
+        printf("\nExpression is Accepted!\n");
+    }
+    else
+    {
+        printf("\nExpression is Rejected!\n");
+    }
+
+    return 0;
+}
