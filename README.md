@@ -89,30 +89,6 @@ Compiler-Design/
 
 ---
 
-## 🚀 How to Run
-
-1. Clone this repository:
-
-   ```bash
-   git clone <repository-url>
-   ```
-
-2. Open the project folder:
-
-   ```bash
-   cd Compiler-Design
-   ```
-
-3. Navigate to the required practical folder.
-
-4. Run the Python program:
-
-   ```bash
-   python filename.py
-   ```
-
----
-
 ## 🌟 Purpose of This Repository
 
 The purpose of this repository is to implement and understand various parsing techniques as part of the B.Tech Compiler Design practical curriculum.
